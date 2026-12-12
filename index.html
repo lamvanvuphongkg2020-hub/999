@@ -17,6 +17,10 @@
       font-family: 'Be Vietnam Pro', sans-serif;
       min-height: 100vh;
       background: linear-gradient(145deg, #fff5f8 0%, #ffeef4 50%, #f9f2ff 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
       color: #5a3a4a;
       padding: 20px 14px 48px;
       display: flex;
@@ -86,7 +90,7 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
     .header-date {
@@ -118,6 +122,7 @@
     }
     .card {
       background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(6px);
       border: 1px solid #ffd6e5;
       border-radius: 20px;
       padding: 16px 18px;
@@ -174,7 +179,7 @@
       color: #b84a76;
       border: 1px solid #ffc9df;
       box-shadow: none;
-      padding: 6px 11px;
+      padding: 6px 10px;
       font-size: 11px;
     }
     button.music-on {
@@ -235,12 +240,25 @@
       resize: vertical;
       margin-bottom: 10px;
     }
-    .plan-list {
+    .plan-list,
+    .sent-notes-list {
       display: flex;
       flex-direction: column;
       gap: 7px;
     }
-    .plan-item {
+    .sent-notes-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #ffd1e3;
+    }
+    .sent-notes-heading {
+      font-size: 12px;
+      font-weight: 600;
+      color: #9e6b82;
+      margin-bottom: 8px;
+    }
+    .plan-item,
+    .sent-note-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -251,9 +269,61 @@
       padding: 8px 12px;
       font-size: 13px;
     }
-    .plan-item.completed span {
+    .sent-note-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .plan-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    .plan-item.completed .plan-title-text {
       text-decoration: line-through;
-      opacity: 0.6;
+      opacity: 0.65;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+    .approved-pill {
+      color: #256f49;
+      background: #e6f8ee;
+      border: 1px solid #b6e5cb;
+    }
+    .heart-pill {
+      color: #c92a6d;
+      background: #ffe3ef;
+      border: 1px solid #ffb8d6;
+    }
+    .pending-pill {
+      color: #9e6b82;
+      background: #fff0f6;
+      border: 1px solid #ffd6e5;
+    }
+    .note-footer {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: #9e6b82;
+    }
+    .note-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
     }
     .modal {
       display: none;
@@ -348,11 +418,14 @@
 </head>
 <body>
   <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+  <input type="file" id="bgFileInput" accept="image/*" hidden />
 
   <div class="container">
     <div class="header-card">
       <div class="header-title">Daily Wishes ♡</div>
       <div class="header-right">
+        <button class="secondary" id="bgPickBtn" type="button">🖼️ Đổi nền</button>
+        <button class="secondary" id="bgResetBtn" type="button" style="display: none;">✕ Xóa nền</button>
         <button class="secondary" id="musicToggleBtn" type="button">🎵 Nhạc nền: Tắt</button>
         <div class="header-date" id="today"></div>
       </div>
@@ -398,6 +471,11 @@
       <div class="card-title"><span>Gửi tâm sự & nguyện vọng</span></div>
       <textarea id="wishNoteInput" placeholder="Hôm nay bạn muốn nhắn gửi điều gì..."></textarea>
       <button id="sendAdminBtn" type="button">Gửi tâm sự ♡</button>
+
+      <div class="sent-notes-wrap">
+        <div class="sent-notes-heading">Tâm sự đã gửi & phản hồi</div>
+        <div class="sent-notes-list" id="sentNotesList"></div>
+      </div>
     </div>
   </div>
 
@@ -424,6 +502,116 @@
     const SUPABASE_KEY = 'sb_publishable_IUqPsueUh8rWjMjdjwC4BQ_cG7LSl6d';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    // 0. Đồng bộ ảnh nền tức thì giữa index.html và admin.html (trên cùng trình duyệt/máy)
+    const SHARED_BG_KEY = 'dw_shared_bg_dataurl';
+    const DEFAULT_BG_CSS = 'linear-gradient(145deg, #fff5f8 0%, #ffeef4 50%, #f9f2ff 100%)';
+    const bgChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dw_shared_bg_channel') : null;
+    let lastAppliedBg = undefined;
+
+    function readStoredBackground() {
+      try {
+        return localStorage.getItem(SHARED_BG_KEY) || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function applySharedBackground(dataUrl) {
+      const normalized = dataUrl || null;
+      if (normalized === lastAppliedBg) return;
+      lastAppliedBg = normalized;
+
+      const resetBtn = document.getElementById('bgResetBtn');
+      if (normalized) {
+        document.body.style.backgroundImage = `linear-gradient(145deg, rgba(255, 245, 248, 0.58) 0%, rgba(255, 238, 244, 0.54) 50%, rgba(249, 242, 255, 0.58) 100%), url("${normalized}")`;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundRepeat = 'no-repeat';
+        document.body.style.backgroundAttachment = 'fixed';
+        if (resetBtn) resetBtn.style.display = 'inline-block';
+      } else {
+        document.body.style.backgroundImage = DEFAULT_BG_CSS;
+        if (resetBtn) resetBtn.style.display = 'none';
+      }
+    }
+
+    function compressImageToDataUrl(file, maxDim = 1440, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width >= height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function saveSharedBackground(dataUrl) {
+      try {
+        if (dataUrl) localStorage.setItem(SHARED_BG_KEY, dataUrl);
+        else localStorage.removeItem(SHARED_BG_KEY);
+      } catch (_) {}
+      applySharedBackground(dataUrl);
+      if (bgChannel) bgChannel.postMessage({ bg: dataUrl || null });
+    }
+
+    const bgPickBtn = document.getElementById('bgPickBtn');
+    const bgResetBtn = document.getElementById('bgResetBtn');
+    const bgFileInput = document.getElementById('bgFileInput');
+
+    applySharedBackground(readStoredBackground());
+
+    if (bgPickBtn && bgFileInput) {
+      bgPickBtn.onclick = () => bgFileInput.click();
+      bgFileInput.onchange = async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const compressed = await compressImageToDataUrl(file);
+          saveSharedBackground(compressed);
+        } catch (_) {
+          alert('Không thể đặt ảnh nền này, thử ảnh khác nhẹ hơn nhé!');
+        } finally {
+          bgFileInput.value = '';
+        }
+      };
+    }
+
+    if (bgResetBtn) {
+      bgResetBtn.onclick = () => saveSharedBackground(null);
+    }
+
+    if (bgChannel) {
+      bgChannel.onmessage = (ev) => applySharedBackground(ev.data && ev.data.bg ? ev.data.bg : null);
+    }
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === SHARED_BG_KEY || ev.key === null) applySharedBackground(readStoredBackground());
+    });
+    window.addEventListener('focus', () => applySharedBackground(readStoredBackground()));
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) applySharedBackground(readStoredBackground());
+    });
+
     const wishesList = [
       "Chúc bạn hôm nay luôn mỉm cười, gặp thật nhiều điều may mắn và bình yên. ♡",
       "Mong mọi điều tốt đẹp sẽ nhẹ nhàng tìm đến bạn, như nắng ghé qua ô cửa. 🌷",
@@ -440,10 +628,10 @@
 
     function escapeHtml(str) {
       return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function getMonthContext() {
@@ -533,39 +721,32 @@
       C6: 1046.50
     };
 
-    // Chuỗi nốt liền mạch nguyên bài "Công Chúa Bông Bống" (mỗi mục: [nốt_chính, nốt_bè_hoặc_null, thời_lượng_giây, nghỉ_ms])
     const fullBongBongSong = [
-      // --- PHẦN 1: MỞ ĐẦU NHẸ NHÀNG ---
       ['E4', 'C4', 0.42, 340], ['G4', 'E4', 0.42, 340], ['A4', 'F4', 0.45, 360], ['G4', 'E4', 0.55, 450],
       ['E4', 'C4', 0.42, 340], ['D4', 'B3', 0.42, 340], ['C4', 'G3', 0.65, 520], ['D4', 'A3', 0.42, 340],
       ['E4', 'C4', 0.42, 340], ['F4', 'D4', 0.42, 340], ['G4', 'E4', 0.45, 360], ['A4', 'F4', 0.42, 340],
       ['G4', 'E4', 0.42, 340], ['E4', 'C4', 0.45, 360], ['D4', 'G3', 0.70, 560], ['REST', null, 0.25, 220],
 
-      // --- PHẦN 2: ĐOẠN 1 - CÔNG CHÚA BÔNG BỐNG ---
       ['G4', 'E4', 0.40, 320], ['A4', 'F4', 0.40, 320], ['C5', 'G4', 0.48, 380], ['C5', 'G4', 0.42, 340],
       ['A4', 'F4', 0.42, 340], ['G4', 'E4', 0.42, 340], ['E4', 'C4', 0.55, 440], ['G4', 'D4', 0.40, 320],
       ['A4', 'F4', 0.40, 320], ['G4', 'E4', 0.42, 340], ['E4', 'C4', 0.42, 340], ['D4', 'B3', 0.42, 340],
       ['C4', 'G3', 0.45, 360], ['D4', 'A3', 0.45, 360], ['E4', 'C4', 0.72, 580], ['REST', null, 0.25, 220],
 
-      // --- PHẦN 3: TIẾP NỐI ĐOẠN 1 ---
       ['A4', 'F4', 0.40, 320], ['C5', 'A4', 0.42, 340], ['D5', 'B4', 0.48, 380], ['C5', 'G4', 0.42, 340],
       ['A4', 'F4', 0.42, 340], ['G4', 'E4', 0.42, 340], ['F4', 'D4', 0.45, 360], ['E4', 'C4', 0.45, 360],
       ['D4', 'B3', 0.42, 340], ['E4', 'C4', 0.42, 340], ['G4', 'E4', 0.45, 360], ['A4', 'F4', 0.42, 340],
       ['G4', 'D4', 0.45, 360], ['F4', 'D4', 0.42, 340], ['D4', 'G3', 0.45, 360], ['C4', 'C3', 0.78, 640],
 
-      // --- PHẦN 4: ĐIỆP KHÚC RỘN RÀNG ---
       ['C5', 'G4', 0.42, 330], ['E5', 'C5', 0.45, 360], ['D5', 'B4', 0.42, 330], ['C5', 'A4', 0.42, 330],
       ['A4', 'F4', 0.45, 360], ['C5', 'A4', 0.42, 330], ['G4', 'E4', 0.65, 520], ['E4', 'C4', 0.40, 320],
       ['G4', 'E4', 0.42, 340], ['A4', 'F4', 0.42, 340], ['B4', 'G4', 0.42, 340], ['C5', 'A4', 0.45, 360],
       ['D5', 'B4', 0.42, 340], ['B4', 'G4', 0.42, 340], ['G4', 'D4', 0.72, 580], ['REST', null, 0.25, 220],
 
-      // --- PHẦN 5: CAO TRÀO & BIẾN TẤU ---
       ['E5', 'C5', 0.42, 330], ['F5', 'D5', 0.42, 330], ['E5', 'C5', 0.45, 360], ['D5', 'B4', 0.42, 330],
       ['C5', 'A4', 0.45, 360], ['A4', 'F4', 0.42, 330], ['G4', 'E4', 0.45, 360], ['A4', 'F4', 0.42, 330],
       ['G4', 'E4', 0.42, 330], ['F4', 'D4', 0.42, 330], ['E4', 'C4', 0.45, 360], ['D4', 'B3', 0.42, 330],
       ['F#4', 'D4', 0.40, 320], ['G4', 'E4', 0.48, 380], ['A4', 'F4', 0.42, 330], ['G4', 'D4', 0.70, 560],
 
-      // --- PHẦN 6: HỒI KẾT DỊU ÊM ---
       ['C5', 'G4', 0.42, 340], ['A4', 'F4', 0.42, 340], ['G4', 'E4', 0.45, 360], ['E4', 'C4', 0.45, 360],
       ['F4', 'D4', 0.42, 340], ['E4', 'C4', 0.42, 340], ['D4', 'B3', 0.45, 360], ['C4', 'G3', 0.45, 360],
       ['D4', 'A3', 0.42, 340], ['E4', 'C4', 0.45, 360], ['G4', 'E4', 0.48, 380], ['E4', 'C4', 0.50, 400],
@@ -736,7 +917,7 @@
 
     window.addEventListener('online', remindFirstDailyWifi);
 
-    // Random ngày mở vòng quay trong khoảng [27 .. ngày cuối tháng] cho từng tháng
+    // 5. Điểm danh tháng & vòng quay cuối tháng
     const MONTH_TRACKER_KEY = 'dw_active_month_key';
     const RANDOM_UNLOCK_DAY_KEY = 'dw_random_wheel_unlock_day';
     const SPIN_USED_MONTH_KEY = 'dw_month_spin_used';
@@ -853,7 +1034,6 @@
       return merged;
     }
 
-    // Chỉ tải & hiển thị trạng thái hiện tại khi vào trang, không tự điểm danh
     async function initAttendanceDisplay() {
       const ctx = getMonthContext();
       checkAndResetMonthlyCycle(ctx);
@@ -882,7 +1062,6 @@
       } catch (_) {}
     }
 
-    // Chỉ khi bấm nút mới thực hiện điểm danh cho hôm nay
     async function handleManualCheckIn() {
       const ctx = getMonthContext();
       checkAndResetMonthlyCycle(ctx);
@@ -934,6 +1113,7 @@
       checkInBtn.onclick = handleManualCheckIn;
     }
 
+    // 6. Kế hoạch tuần — hiển thị trạng thái Đã duyệt / Đã tym khi admin bấm
     function renderPlans(weeklyPlans) {
       const listEl = document.getElementById("planList");
       if (!listEl) return;
@@ -945,21 +1125,43 @@
       }
 
       weeklyPlans.forEach((plan) => {
+        const isApproved = Boolean(plan.done);
+        const isHearted = Boolean(plan.liked);
+
         const item = document.createElement("div");
-        item.className = `plan-item ${plan.done ? 'completed' : ''}`;
+        item.className = `plan-item ${isApproved ? 'completed' : ''}`;
+
+        const leftWrap = document.createElement("div");
+        leftWrap.className = "plan-left";
 
         const titleSpan = document.createElement("span");
-        titleSpan.innerHTML = escapeHtml(plan.title);
+        titleSpan.className = "plan-title-text";
+        titleSpan.textContent = plan.title || '';
+        leftWrap.appendChild(titleSpan);
+
+        if (isApproved) {
+          const approvedBadge = document.createElement("span");
+          approvedBadge.className = "status-pill approved-pill";
+          approvedBadge.textContent = "✓ Đã duyệt";
+          leftWrap.appendChild(approvedBadge);
+        }
+
+        if (isHearted) {
+          const heartBadge = document.createElement("span");
+          heartBadge.className = "status-pill heart-pill";
+          heartBadge.textContent = "♥ Đã tym";
+          leftWrap.appendChild(heartBadge);
+        }
 
         const checkBtn = document.createElement("button");
         checkBtn.className = "secondary";
-        checkBtn.textContent = plan.done ? "Bỏ qua" : "Xong";
+        checkBtn.textContent = isApproved ? "Bỏ duyệt" : "Xong";
         checkBtn.onclick = async () => {
-          await supabase.from('weekly_plans').update({ done: !plan.done }).eq('id', plan.id);
+          await supabase.from('weekly_plans').update({ done: !isApproved }).eq('id', plan.id);
           await loadPlans();
         };
 
-        item.appendChild(titleSpan);
+        item.appendChild(leftWrap);
         item.appendChild(checkBtn);
         listEl.appendChild(item);
       });
@@ -983,12 +1185,86 @@
         const input = document.getElementById("planTitleInput");
         const val = input ? input.value.trim() : "";
         if (!val) return;
-        const { error } = await supabase.from('weekly_plans').insert([{ title: val, done: false }]);
+        const { error } = await supabase.from('weekly_plans').insert([{ title: val, done: false, liked: false }]);
         if (!error && input) {
           input.value = "";
           await loadPlans();
         }
       };
+    }
+
+    // 7. Tâm sự & nguyện vọng — hiển thị trạng thái Đã duyệt / Đã tym khi admin bấm
+    function renderSentNotes(notes) {
+      const listEl = document.getElementById("sentNotesList");
+      if (!listEl) return;
+      listEl.replaceChildren();
+
+      if (!Array.isArray(notes) || !notes.length) {
+        listEl.innerHTML = `<div style="font-size:11px; color:#b895a5; text-align:center; padding:8px;">Chưa có tâm sự nào.</div>`;
+        return;
+      }
+
+      notes.slice(0, 8).forEach((note) => {
+        const isApproved = Boolean(note.approved);
+        const isHearted = Boolean(note.liked);
+
+        const item = document.createElement("div");
+        item.className = "sent-note-item";
+
+        const contentDiv = document.createElement("div");
+        contentDiv.innerHTML = escapeHtml(note.content || '');
+
+        const footerDiv = document.createElement("div");
+        footerDiv.className = "note-footer";
+
+        const timeSpan = document.createElement("span");
+        timeSpan.textContent = note.created_at
+          ? new Date(note.created_at).toLocaleString("vi-VN")
+          : "";
+
+        const badgesSpan = document.createElement("span");
+        badgesSpan.className = "note-badges";
+
+        if (isApproved) {
+          const ap = document.createElement("span");
+          ap.className = "status-pill approved-pill";
+          ap.textContent = "✓ Đã duyệt";
+          badgesSpan.appendChild(ap);
+        }
+
+        if (isHearted) {
+          const hp = document.createElement("span");
+          hp.className = "status-pill heart-pill";
+          hp.textContent = "♥ Đã tym";
+          badgesSpan.appendChild(hp);
+        }
+
+        if (!isApproved && !isHearted) {
+          const pp = document.createElement("span");
+          pp.className = "status-pill pending-pill";
+          pp.textContent = "Đã gửi";
+          badgesSpan.appendChild(pp);
+        }
+
+        footerDiv.appendChild(timeSpan);
+        footerDiv.appendChild(badgesSpan);
+
+        item.appendChild(contentDiv);
+        item.appendChild(footerDiv);
+        listEl.appendChild(item);
+      });
+    }
+
+    async function loadSentNotes() {
+      try {
+        const { data, error } = await supabase
+          .from('notes')
+          .select('*')
+          .order('id', { ascending: false });
+        if (!error) renderSentNotes(data || []);
+      } catch (_) {
+        renderSentNotes([]);
+      }
     }
 
     const sendAdminBtn = document.getElementById("sendAdminBtn");
@@ -1002,7 +1278,7 @@
         }
 
         const { error } = await supabase.from('notes').insert([
-          { content: note, created_at: new Date().toISOString() }
+          { content: note, created_at: new Date().toISOString(), liked: false, approved: false }
         ]);
 
         if (error) {
@@ -1010,6 +1286,7 @@
         } else {
           alert("Đã gửi tâm sự thành công! ♡");
           if (noteInput) noteInput.value = "";
+          await loadSentNotes();
         }
       };
     }
@@ -1020,6 +1297,9 @@
         .channel('daily-wishes-index-sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'weekly_plans' }, () => {
           loadPlans();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'notes' }, () => {
+          loadSentNotes();
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance' }, async () => {
           const localDates = readLocalAttendance(ctx.localKey);
@@ -1085,6 +1365,7 @@
     showDailyWish();
     initAttendanceDisplay();
     loadPlans();
+    loadSentNotes();
     setupRealtimeSync();
 
     const todayWishBtn = document.getElementById("todayWishBtn");

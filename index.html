@@ -182,6 +182,10 @@
       padding: 6px 10px;
       font-size: 11px;
     }
+    button.penalty-btn {
+      background: linear-gradient(135deg, #ff4d6d, #c9184a);
+      box-shadow: 0 4px 12px rgba(201, 24, 74, 0.28);
+    }
     button.music-on {
       background: #ffe3ef;
       color: #b52d68;
@@ -212,6 +216,10 @@
       font-size: 11px;
       color: #9e6b82;
       margin-top: 6px;
+    }
+    .penalty-alert {
+      color: #b51748;
+      font-weight: 700;
     }
     .plan-form {
       display: flex;
@@ -453,6 +461,7 @@
         <div class="streak-actions">
           <button id="checkInBtn" type="button">Điểm danh hôm nay ✓</button>
           <button id="claimRewardBtn" type="button" style="display: none;">Vòng quay cuối tháng 🎡</button>
+          <button class="penalty-btn" id="penaltyBtn" type="button" style="display: none;">⚠️ Bị phạt</button>
         </div>
       </div>
       <div class="streak-sub" id="attendanceTodayStatus">Bấm "Điểm danh hôm nay" để ghi nhận ngày hôm nay nhé.</div>
@@ -481,8 +490,8 @@
 
   <div class="modal" id="rewardModal">
     <div class="modal-box">
-      <h3>Vòng quay quà cuối tháng 🎉</h3>
-      <div class="wheel-wrap">
+      <h3 id="rewardModalTitle">Vòng quay quà cuối tháng 🎉</h3>
+      <div class="wheel-wrap" id="wheelWrap">
         <div class="wheel-pointer">▼</div>
         <div class="wheel-disc" id="wheelDisc"></div>
         <div class="wheel-center">♡</div>
@@ -502,7 +511,7 @@
     const SUPABASE_KEY = 'sb_publishable_IUqPsueUh8rWjMjdjwC4BQ_cG7LSl6d';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // 0. Đồng bộ ảnh nền tức thì giữa index.html và admin.html (trên cùng trình duyệt/máy)
+    // 0. Đồng bộ ảnh nền tức thì giữa index.html và admin_2.html (cùng origin trên trình duyệt/máy)
     const SHARED_BG_KEY = 'dw_shared_bg_dataurl';
     const DEFAULT_BG_CSS = 'linear-gradient(145deg, #fff5f8 0%, #ffeef4 50%, #f9f2ff 100%)';
     const bgChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dw_shared_bg_channel') : null;
@@ -535,7 +544,7 @@
       }
     }
 
-    function compressImageToDataUrl(file, maxDim = 1440, quality = 0.78) {
+    function compressImageToDataUrl(file, maxDim = 1280, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -570,9 +579,11 @@
       try {
         if (dataUrl) localStorage.setItem(SHARED_BG_KEY, dataUrl);
         else localStorage.removeItem(SHARED_BG_KEY);
-      } catch (_) {}
+      } catch (_) {
+        alert('Ảnh hơi nặng cho bộ nhớ trình duyệt, hãy thử ảnh nhỏ hơn nhé!');
+      }
       applySharedBackground(dataUrl);
-      if (bgChannel) bgChannel.postMessage({ bg: dataUrl || null });
+      if (bgChannel) bgChannel.postMessage({ type: 'bg_update', bg: dataUrl || null, ts: Date.now() });
     }
 
     const bgPickBtn = document.getElementById('bgPickBtn');
@@ -602,7 +613,11 @@
     }
 
     if (bgChannel) {
-      bgChannel.onmessage = (ev) => applySharedBackground(ev.data && ev.data.bg ? ev.data.bg : null);
+      bgChannel.onmessage = (ev) => {
+        if (ev.data && ev.data.type === 'bg_request') return;
+        applySharedBackground(ev.data && ev.data.bg ? ev.data.bg : null);
+      };
+      bgChannel.postMessage({ type: 'bg_request' });
     }
     window.addEventListener('storage', (ev) => {
       if (ev.key === SHARED_BG_KEY || ev.key === null) applySharedBackground(readStoredBackground());
@@ -628,10 +643,10 @@
 
     function escapeHtml(str) {
       return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     function getMonthContext() {
@@ -917,31 +932,13 @@
 
     window.addEventListener('online', remindFirstDailyWifi);
 
-    // 5. Điểm danh tháng & vòng quay cuối tháng
+    // 5. Điểm danh tháng & vòng quay (20-23 ngày hoặc cuối tháng) / phạt cuối tháng
     const MONTH_TRACKER_KEY = 'dw_active_month_key';
-    const RANDOM_UNLOCK_DAY_KEY = 'dw_random_wheel_unlock_day';
     const SPIN_USED_MONTH_KEY = 'dw_month_spin_used';
+    const PENALTY_MESSAGE = "Bé đã bị phát hiện không điểm danh và Bị phạt";
 
     let currentWheelAngle = 0;
     let isSpinningWheel = false;
-
-    function getRandomUnlockDayForMonth(monthKey, daysInMonth) {
-      const startDay = Math.min(27, daysInMonth);
-      const saved = readJsonSafe(RANDOM_UNLOCK_DAY_KEY, {});
-      if (
-        saved &&
-        saved.monthKey === monthKey &&
-        Number.isInteger(saved.unlockDay) &&
-        saved.unlockDay >= startDay &&
-        saved.unlockDay <= daysInMonth
-      ) {
-        return saved.unlockDay;
-      }
-
-      const randomDay = startDay + Math.floor(Math.random() * (daysInMonth - startDay + 1));
-      writeJsonSafe(RANDOM_UNLOCK_DAY_KEY, { monthKey, unlockDay: randomDay });
-      return randomDay;
-    }
 
     function checkAndResetMonthlyCycle(ctx) {
       const monthKey = ctx.monthPrefix.slice(0, 7);
@@ -950,11 +947,9 @@
       if (savedMonth && savedMonth !== monthKey) {
         localStorage.removeItem(`daily_wishes_attendance_${savedMonth.replace('-', '_')}`);
         localStorage.removeItem(SPIN_USED_MONTH_KEY);
-        localStorage.removeItem(RANDOM_UNLOCK_DAY_KEY);
       }
       localStorage.setItem(MONTH_TRACKER_KEY, monthKey);
-      const unlockDay = getRandomUnlockDayForMonth(monthKey, ctx.daysInMonth);
-      return { monthKey, unlockDay };
+      return { monthKey };
     }
 
     function syncCheckInBtnState(checkedToday) {
@@ -964,38 +959,73 @@
       checkInBtn.textContent = checkedToday ? "Đã điểm danh hôm nay ✓" : "Điểm danh hôm nay ✓";
     }
 
+    function evaluateRewardStatus(totalChecked, daysInMonth) {
+      const now = new Date();
+      const dayOfMonth = now.getDate();
+      const inTargetRange = totalChecked >= 20 && totalChecked <= 23;
+      const isEndOfMonth = dayOfMonth >= daysInMonth;
+
+      if (inTargetRange) {
+        return { state: 'eligible', message: 'Đã đạt mốc 20–23 ngày điểm danh, bấm quay quà nhé!' };
+      }
+      if (isEndOfMonth) {
+        return { state: 'penalty', message: PENALTY_MESSAGE };
+      }
+      return { state: 'locked', message: '' };
+    }
+
     function updateEndOfMonthRewardUI(totalChecked, daysInMonth) {
       const totalEl = document.getElementById("totalDaysInMonth");
       const streakEl = document.getElementById("streakCount");
       const rewardBtn = document.getElementById("claimRewardBtn");
+      const penaltyBtn = document.getElementById("penaltyBtn");
       const spinBtn = document.getElementById("spinRewardBtn");
       const resultEl = document.getElementById("rewardResultText");
+      const wheelWrap = document.getElementById("wheelWrap");
+      const titleEl = document.getElementById("rewardModalTitle");
 
       const now = new Date();
       const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      const unlockDay = getRandomUnlockDayForMonth(monthKey, daysInMonth);
-      const isWheelUnlocked = now.getDate() >= unlockDay || totalChecked >= daysInMonth;
+      const status = evaluateRewardStatus(totalChecked, daysInMonth);
       const alreadySpunThisMonth = localStorage.getItem(SPIN_USED_MONTH_KEY) === monthKey;
 
       if (totalEl) totalEl.textContent = daysInMonth;
       if (streakEl) streakEl.textContent = totalChecked;
 
       if (rewardBtn) {
-        rewardBtn.style.display = isWheelUnlocked ? "inline-block" : "none";
+        rewardBtn.style.display = status.state === 'eligible' ? "inline-block" : "none";
         rewardBtn.textContent = alreadySpunThisMonth ? "Đã quay tháng này 🎁" : "Vòng quay cuối tháng 🎡";
       }
 
+      if (penaltyBtn) {
+        penaltyBtn.style.display = status.state === 'penalty' ? "inline-block" : "none";
+      }
+
+      if (titleEl) {
+        titleEl.textContent = status.state === 'penalty' ? "Thông báo phạt ⚠️" : "Vòng quay quà cuối tháng 🎉";
+      }
+      if (wheelWrap) {
+        wheelWrap.style.display = status.state === 'penalty' ? "none" : "flex";
+      }
+
       if (spinBtn && resultEl) {
-        if (alreadySpunThisMonth) {
-          spinBtn.disabled = true;
-          spinBtn.textContent = "Đã nhận quà tháng này";
-          const savedPrize = localStorage.getItem(`dw_month_prize_${monthKey}`);
-          if (savedPrize) {
-            resultEl.textContent = `Quà tháng này của bạn: ${savedPrize}`;
-          }
+        if (status.state === 'penalty') {
+          spinBtn.style.display = "none";
+          resultEl.innerHTML = `<span class="penalty-alert">${escapeHtml(PENALTY_MESSAGE)}</span>`;
         } else {
-          spinBtn.disabled = false;
-          spinBtn.textContent = "Quay ngay";
+          spinBtn.style.display = "inline-block";
+          if (alreadySpunThisMonth) {
+            spinBtn.disabled = true;
+            spinBtn.textContent = "Đã nhận quà tháng này";
+            const savedPrize = localStorage.getItem(`dw_month_prize_${monthKey}`);
+            if (savedPrize) {
+              resultEl.textContent = `Quà tháng này của bạn: ${savedPrize}`;
+            }
+          } else {
+            spinBtn.disabled = false;
+            spinBtn.textContent = "Quay ngay";
+            resultEl.textContent = status.message || "Đã tới lúc quay, bấm quay để nhận quà nhé!";
+          }
         }
       }
     }
@@ -1310,18 +1340,21 @@
 
     const rewardModal = document.getElementById("rewardModal");
     const claimRewardBtn = document.getElementById("claimRewardBtn");
+    const penaltyBtn = document.getElementById("penaltyBtn");
     const closeRewardBtn = document.getElementById("closeRewardBtn");
     const spinRewardBtn = document.getElementById("spinRewardBtn");
     const wheelDisc = document.getElementById("wheelDisc");
 
-    if (claimRewardBtn && rewardModal) {
-      claimRewardBtn.onclick = () => {
-        const ctx = getMonthContext();
-        const localDates = readLocalAttendance(ctx.localKey);
-        updateEndOfMonthRewardUI(localDates.length, ctx.daysInMonth);
-        rewardModal.classList.add("open");
-      };
+    function openRewardOrPenaltyModal() {
+      if (!rewardModal) return;
+      const ctx = getMonthContext();
+      const localDates = readLocalAttendance(ctx.localKey);
+      updateEndOfMonthRewardUI(localDates.length, ctx.daysInMonth);
+      rewardModal.classList.add("open");
     }
+
+    if (claimRewardBtn) claimRewardBtn.onclick = openRewardOrPenaltyModal;
+    if (penaltyBtn) penaltyBtn.onclick = openRewardOrPenaltyModal;
 
     if (closeRewardBtn && rewardModal) {
       closeRewardBtn.onclick = () => rewardModal.classList.remove("open");
@@ -1330,6 +1363,14 @@
     if (spinRewardBtn) {
       spinRewardBtn.onclick = () => {
         if (isSpinningWheel) return;
+        const ctx = getMonthContext();
+        const localDates = readLocalAttendance(ctx.localKey);
+        const status = evaluateRewardStatus(localDates.length, ctx.daysInMonth);
+        if (status.state !== 'eligible') {
+          updateEndOfMonthRewardUI(localDates.length, ctx.daysInMonth);
+          return;
+        }
+
         const now = new Date();
         const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
         if (localStorage.getItem(SPIN_USED_MONTH_KEY) === monthKey) return;

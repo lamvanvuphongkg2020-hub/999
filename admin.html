@@ -287,15 +287,28 @@
     const SUPABASE_KEY = 'sb_publishable_IUqPsueUh8rWjMjdjwC4BQ_cG7LSl6d';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Đồng bộ ảnh nền tức thì giữa admin.html và index.html (trên cùng trình duyệt/máy)
+    // Đồng bộ ảnh nền tức thì giữa admin_2.html và index.html (cùng origin trên trình duyệt/máy)
     const SHARED_BG_KEY = 'dw_shared_bg_dataurl';
     const DEFAULT_BG_CSS = 'linear-gradient(145deg, #fff5f8 0%, #ffeef4 50%, #f5f2ff 100%)';
     const bgChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dw_shared_bg_channel') : null;
+    let lastAppliedBg = undefined;
+
+    function readStoredBackground() {
+      try {
+        return localStorage.getItem(SHARED_BG_KEY) || null;
+      } catch (_) {
+        return null;
+      }
+    }
 
     function applySharedBackground(dataUrl) {
+      const normalized = dataUrl || null;
+      if (normalized === lastAppliedBg) return;
+      lastAppliedBg = normalized;
+
       const resetBtn = document.getElementById('bgResetBtn');
-      if (dataUrl) {
-        document.body.style.backgroundImage = `linear-gradient(145deg, rgba(255, 245, 248, 0.58) 0%, rgba(255, 238, 244, 0.54) 50%, rgba(245, 242, 255, 0.58) 100%), url("${dataUrl}")`;
+      if (normalized) {
+        document.body.style.backgroundImage = `linear-gradient(145deg, rgba(255, 245, 248, 0.58) 0%, rgba(255, 238, 244, 0.54) 50%, rgba(245, 242, 255, 0.58) 100%), url("${normalized}")`;
         document.body.style.backgroundSize = 'cover';
         document.body.style.backgroundPosition = 'center';
         document.body.style.backgroundRepeat = 'no-repeat';
@@ -307,7 +320,7 @@
       }
     }
 
-    function compressImageToDataUrl(file, maxDim = 1440, quality = 0.78) {
+    function compressImageToDataUrl(file, maxDim = 1280, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -342,18 +355,18 @@
       try {
         if (dataUrl) localStorage.setItem(SHARED_BG_KEY, dataUrl);
         else localStorage.removeItem(SHARED_BG_KEY);
-      } catch (_) {}
+      } catch (_) {
+        alert('Ảnh hơi nặng cho bộ nhớ trình duyệt, hãy thử ảnh nhỏ hơn nhé!');
+      }
       applySharedBackground(dataUrl);
-      if (bgChannel) bgChannel.postMessage({ bg: dataUrl || null });
+      if (bgChannel) bgChannel.postMessage({ type: 'bg_update', bg: dataUrl || null, ts: Date.now() });
     }
 
     const bgPickBtn = document.getElementById('bgPickBtn');
     const bgResetBtn = document.getElementById('bgResetBtn');
     const bgFileInput = document.getElementById('bgFileInput');
 
-    try {
-      applySharedBackground(localStorage.getItem(SHARED_BG_KEY));
-    } catch (_) {}
+    applySharedBackground(readStoredBackground());
 
     if (bgPickBtn && bgFileInput) {
       bgPickBtn.onclick = () => bgFileInput.click();
@@ -376,10 +389,20 @@
     }
 
     if (bgChannel) {
-      bgChannel.onmessage = (ev) => applySharedBackground(ev.data && ev.data.bg ? ev.data.bg : null);
+      bgChannel.onmessage = (ev) => {
+        if (ev.data && ev.data.type === 'bg_request') {
+          bgChannel.postMessage({ type: 'bg_update', bg: readStoredBackground(), ts: Date.now() });
+          return;
+        }
+        applySharedBackground(ev.data && ev.data.bg ? ev.data.bg : null);
+      };
     }
     window.addEventListener('storage', (ev) => {
-      if (ev.key === SHARED_BG_KEY) applySharedBackground(ev.newValue);
+      if (ev.key === SHARED_BG_KEY || ev.key === null) applySharedBackground(readStoredBackground());
+    });
+    window.addEventListener('focus', () => applySharedBackground(readStoredBackground()));
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) applySharedBackground(readStoredBackground());
     });
 
     function escapeHtml(str) {

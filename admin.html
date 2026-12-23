@@ -4,15 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard - Daily Wishes ♡</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♡</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Be Vietnam Pro', sans-serif;
       min-height: 100vh;
@@ -26,207 +23,62 @@
       display: flex;
       justify-content: center;
     }
-    .container {
-      width: 100%;
-      max-width: 640px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    .container { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 14px; }
     .header-card {
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(8px);
-      border: 1px solid #ffd6e5;
-      border-radius: 22px;
-      padding: 18px 20px;
+      background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(8px);
+      border: 1px solid #ffd6e5; border-radius: 22px; padding: 18px 20px;
       box-shadow: 0 8px 24px rgba(235, 140, 175, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
-    .header-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #b84a76;
-    }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .header-title { font-size: 18px; font-weight: 700; color: #b84a76; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .badge {
-      font-size: 11px;
-      font-weight: 600;
-      color: #2f7a52;
-      background: #e9f9f0;
-      border: 1px solid #bde8cf;
-      padding: 5px 10px;
-      border-radius: 999px;
+      font-size: 11px; font-weight: 600; color: #2f7a52; background: #e9f9f0;
+      border: 1px solid #bde8cf; padding: 5px 10px; border-radius: 999px;
     }
     button.bg-btn {
-      font-family: inherit;
-      border: 1px solid #ffc6dc;
-      background: #fff0f6;
-      color: #a83c69;
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
+      font-family: inherit; border: 1px solid #ffc6dc; background: #fff0f6; color: #a83c69;
+      border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
-    button.bg-btn:hover {
-      background: #ffe1ee;
-    }
+    button.bg-btn:hover { background: #ffe1ee; }
     .card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(6px);
-      border: 1px solid #ffd6e5;
-      border-radius: 20px;
-      padding: 16px 18px;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(6px);
+      border: 1px solid #ffd6e5; border-radius: 20px; padding: 16px 18px;
       box-shadow: 0 6px 18px rgba(235, 140, 175, 0.1);
     }
-    .card-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #b84a76;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-    .stat-box {
-      background: #fff8fb;
-      border: 1px solid #ffe0ec;
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-    }
-    .stat-num {
-      font-size: 20px;
-      font-weight: 700;
-      color: #d63f7d;
-    }
-    .stat-label {
-      font-size: 11px;
-      color: #8c6075;
-      margin-top: 2px;
-    }
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .card-title { font-size: 13px; font-weight: 700; color: #b84a76; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-box { background: #fff8fb; border: 1px solid #ffe0ec; border-radius: 14px; padding: 12px; text-align: center; }
+    .stat-num { font-size: 20px; font-weight: 700; color: #d63f7d; }
+    .stat-label { font-size: 11px; color: #8c6075; margin-top: 2px; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
     .row-item {
-      background: #fff8fb;
-      border: 1px solid #ffe0ec;
-      border-radius: 14px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
+      background: #fff8fb; border: 1px solid #ffe0ec; border-radius: 14px; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px;
     }
-    .row-content {
-      flex: 1;
-      min-width: 0;
-    }
-    .row-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-      flex-wrap: wrap;
-    }
-    .row-meta {
-      font-size: 11px;
-      color: #9e6b82;
-      margin-top: 3px;
-    }
-    .status-pill {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 8px;
-      font-size: 10px;
-      font-weight: 600;
-      border-radius: 999px;
-      vertical-align: middle;
-    }
-    .today-pill {
-      color: #b84a76;
-      background: #ffe6f0;
-      border: 1px solid #ffc6dc;
-    }
-    .approved-pill {
-      color: #256f49;
-      background: #e6f8ee;
-      border: 1px solid #b6e5cb;
-    }
-    .heart-pill {
-      color: #c92a6d;
-      background: #ffe3ef;
-      border: 1px solid #ffb8d6;
-    }
-    .done-text {
-      text-decoration: line-through;
-      opacity: 0.65;
-    }
+    .row-content { flex: 1; min-width: 0; }
+    .row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+    .row-meta { font-size: 11px; color: #9e6b82; margin-top: 3px; }
+    .status-pill { display: inline-block; margin-left: 6px; padding: 2px 8px; font-size: 10px; font-weight: 600; border-radius: 999px; vertical-align: middle; }
+    .today-pill { color: #b84a76; background: #ffe6f0; border: 1px solid #ffc6dc; }
+    .approved-pill { color: #256f49; background: #e6f8ee; border: 1px solid #b6e5cb; }
+    .heart-pill { color: #c92a6d; background: #ffe3ef; border: 1px solid #ffb8d6; }
+    .done-text { text-decoration: line-through; opacity: 0.65; }
     button.action-btn {
-      font-family: inherit;
-      border: 1px solid #ffc6dc;
-      background: #fff0f6;
-      color: #a83c69;
-      border-radius: 10px;
-      padding: 5px 9px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.12s ease, transform 0.1s ease;
+      font-family: inherit; border: 1px solid #ffc6dc; background: #fff0f6; color: #a83c69;
+      border-radius: 10px; padding: 5px 9px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
-    button.action-btn:hover {
-      background: #ffe1ee;
-    }
-    button.action-btn.active-heart {
-      background: #ff5e9c;
-      border-color: #ff5e9c;
-      color: #fff;
-    }
-    button.action-btn.active-approve {
-      background: #2e8b57;
-      border-color: #2e8b57;
-      color: #fff;
-    }
+    button.action-btn:hover { background: #ffe1ee; }
+    button.action-btn.active-heart { background: #ff5e9c; border-color: #ff5e9c; color: #fff; }
+    button.action-btn.active-approve { background: #2e8b57; border-color: #2e8b57; color: #fff; }
     button.danger {
-      font-family: inherit;
-      border: 1px solid #ffc7d6;
-      background: #fff0f4;
-      color: #b83b5e;
-      border-radius: 10px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
+      font-family: inherit; border: 1px solid #ffc7d6; background: #fff0f4; color: #b83b5e;
+      border-radius: 10px; padding: 5px 10px; font-size: 11px; font-weight: 600; cursor: pointer; flex-shrink: 0;
     }
-    button.danger:hover {
-      background: #ffe1ea;
-    }
+    button.danger:hover { background: #ffe1ea; }
     @media (max-width: 520px) {
-      .stats-grid {
-        grid-template-columns: 1fr;
-      }
-      .row-item {
-        flex-direction: column;
-        align-items: flex-start;
-      }
+      .stats-grid { grid-template-columns: 1fr; }
+      .row-item { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
@@ -246,36 +98,16 @@
     <div class="card">
       <div class="card-title"><span>Tổng quan tháng hiện tại</span></div>
       <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-num" id="adminAttendanceCount">0</div>
-          <div class="stat-label">Ngày điểm danh</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" id="adminPlansCount">0</div>
-          <div class="stat-label">Kế hoạch tuần</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-num" id="adminNotesCount">0</div>
-          <div class="stat-label">Tâm sự đã nhận</div>
-        </div>
+        <div class="stat-box"><div class="stat-num" id="adminAttendanceCount">0</div><div class="stat-label">Ngày điểm danh</div></div>
+        <div class="stat-box"><div class="stat-num" id="adminPlansCount">0</div><div class="stat-label">Kế hoạch tuần</div></div>
+        <div class="stat-box"><div class="stat-num" id="adminNotesCount">0</div><div class="stat-label">Tâm sự đã nhận</div></div>
       </div>
     </div>
 
+    <div class="card"><div class="card-title"><span>Tâm sự & nguyện vọng</span></div><div class="list" id="notesList"></div></div>
+    <div class="card"><div class="card-title"><span>Kế hoạch tuần</span></div><div class="list" id="adminPlansList"></div></div>
     <div class="card">
-      <div class="card-title"><span>Tâm sự & nguyện vọng</span></div>
-      <div class="list" id="notesList"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>Kế hoạch tuần</span></div>
-      <div class="list" id="adminPlansList"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>Lịch sử ngày điểm danh</span>
-        <span class="row-meta" id="attendanceMonthLabel"></span>
-      </div>
+      <div class="card-title"><span>Lịch sử ngày điểm danh</span><span class="row-meta" id="attendanceMonthLabel"></span></div>
       <div class="list" id="attendanceList"></div>
     </div>
   </div>
@@ -287,25 +119,50 @@
     const SUPABASE_KEY = 'sb_publishable_IUqPsueUh8rWjMjdjwC4BQ_cG7LSl6d';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Đồng bộ ảnh nền tức thì giữa admin_2.html và index.html (cùng origin trên trình duyệt/máy)
+    // Đồng bộ ảnh nền qua IndexedDB + BroadcastChannel + localStorage (cùng origin)
     const SHARED_BG_KEY = 'dw_shared_bg_dataurl';
     const DEFAULT_BG_CSS = 'linear-gradient(145deg, #fff5f8 0%, #ffeef4 50%, #f5f2ff 100%)';
     const bgChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dw_shared_bg_channel') : null;
     let lastAppliedBg = undefined;
 
-    function readStoredBackground() {
-      try {
-        return localStorage.getItem(SHARED_BG_KEY) || null;
-      } catch (_) {
-        return null;
-      }
+    function openBgDb() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        const req = indexedDB.open('dw_bg_db', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('bg')) db.createObjectStore('bg');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
     }
-
+    async function idbGetBg() {
+      const db = await openBgDb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        const tx = db.transaction('bg', 'readonly');
+        const req = tx.objectStore('bg').get(SHARED_BG_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+    async function idbSetBg(val) {
+      const db = await openBgDb();
+      if (!db) return;
+      return new Promise((resolve) => {
+        const tx = db.transaction('bg', 'readwrite');
+        const store = tx.objectStore('bg');
+        if (val) store.put(val, SHARED_BG_KEY);
+        else store.delete(SHARED_BG_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
     function applySharedBackground(dataUrl) {
       const normalized = dataUrl || null;
       if (normalized === lastAppliedBg) return;
       lastAppliedBg = normalized;
-
       const resetBtn = document.getElementById('bgResetBtn');
       if (normalized) {
         document.body.style.backgroundImage = `linear-gradient(145deg, rgba(255, 245, 248, 0.58) 0%, rgba(255, 238, 244, 0.54) 50%, rgba(245, 242, 255, 0.58) 100%), url("${normalized}")`;
@@ -319,7 +176,20 @@
         if (resetBtn) resetBtn.style.display = 'none';
       }
     }
-
+    async function readStoredBackground() {
+      const fromIdb = await idbGetBg();
+      if (fromIdb) return fromIdb;
+      try { return localStorage.getItem(SHARED_BG_KEY) || null; } catch (_) { return null; }
+    }
+    async function saveSharedBackground(dataUrl) {
+      await idbSetBg(dataUrl || null);
+      try {
+        if (dataUrl && dataUrl.length < 1_500_000) localStorage.setItem(SHARED_BG_KEY, dataUrl);
+        else localStorage.removeItem(SHARED_BG_KEY);
+      } catch (_) {}
+      applySharedBackground(dataUrl);
+      if (bgChannel) bgChannel.postMessage({ type: 'bg_update', bg: dataUrl || null, ts: Date.now() });
+    }
     function compressImageToDataUrl(file, maxDim = 1280, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -330,19 +200,12 @@
           img.onload = () => {
             let { width, height } = img;
             if (width > maxDim || height > maxDim) {
-              if (width >= height) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
+              if (width >= height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
             }
             const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
+            canvas.width = width; canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.src = reader.result;
@@ -351,289 +214,106 @@
       });
     }
 
-    function saveSharedBackground(dataUrl) {
-      try {
-        if (dataUrl) localStorage.setItem(SHARED_BG_KEY, dataUrl);
-        else localStorage.removeItem(SHARED_BG_KEY);
-      } catch (_) {
-        alert('Ảnh hơi nặng cho bộ nhớ trình duyệt, hãy thử ảnh nhỏ hơn nhé!');
-      }
-      applySharedBackground(dataUrl);
-      if (bgChannel) bgChannel.postMessage({ type: 'bg_update', bg: dataUrl || null, ts: Date.now() });
-    }
-
     const bgPickBtn = document.getElementById('bgPickBtn');
     const bgResetBtn = document.getElementById('bgResetBtn');
     const bgFileInput = document.getElementById('bgFileInput');
 
-    applySharedBackground(readStoredBackground());
+    (async () => {
+      applySharedBackground(await readStoredBackground());
+      if (bgChannel) bgChannel.postMessage({ type: 'bg_request' });
+    })();
 
     if (bgPickBtn && bgFileInput) {
       bgPickBtn.onclick = () => bgFileInput.click();
       bgFileInput.onchange = async (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        try {
-          const compressed = await compressImageToDataUrl(file);
-          saveSharedBackground(compressed);
-        } catch (_) {
-          alert('Không thể đặt ảnh nền này, thử ảnh khác nhẹ hơn nhé!');
-        } finally {
-          bgFileInput.value = '';
-        }
+        try { await saveSharedBackground(await compressImageToDataUrl(file)); }
+        catch (_) { alert('Không thể đặt ảnh nền này, thử ảnh khác nhẹ hơn nhé!'); }
+        finally { bgFileInput.value = ''; }
       };
     }
-
-    if (bgResetBtn) {
-      bgResetBtn.onclick = () => saveSharedBackground(null);
-    }
-
+    if (bgResetBtn) bgResetBtn.onclick = () => saveSharedBackground(null);
     if (bgChannel) {
-      bgChannel.onmessage = (ev) => {
+      bgChannel.onmessage = async (ev) => {
         if (ev.data && ev.data.type === 'bg_request') {
-          bgChannel.postMessage({ type: 'bg_update', bg: readStoredBackground(), ts: Date.now() });
+          bgChannel.postMessage({ type: 'bg_update', bg: await readStoredBackground(), ts: Date.now() });
           return;
         }
-        applySharedBackground(ev.data && ev.data.bg ? ev.data.bg : null);
+        if (ev.data && ev.data.type === 'bg_update') applySharedBackground(ev.data.bg || null);
       };
     }
-    window.addEventListener('storage', (ev) => {
-      if (ev.key === SHARED_BG_KEY || ev.key === null) applySharedBackground(readStoredBackground());
+    window.addEventListener('storage', async (ev) => {
+      if (ev.key === SHARED_BG_KEY || ev.key === null) applySharedBackground(await readStoredBackground());
     });
-    window.addEventListener('focus', () => applySharedBackground(readStoredBackground()));
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) applySharedBackground(readStoredBackground());
+    window.addEventListener('focus', async () => applySharedBackground(await readStoredBackground()));
+    document.addEventListener('visibilitychange', async () => {
+      if (!document.hidden) applySharedBackground(await readStoredBackground());
     });
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+      return String(str).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
     }
-
     async function toggleNoteField(note, field) {
-      const nextVal = !Boolean(note[field]);
-      const { error } = await supabase
-        .from('notes')
-        .update({ [field]: nextVal })
-        .eq('id', note.id);
-
-      if (error) {
-        alert('Chưa cập nhật được! Hãy kiểm tra đã chạy lệnh SQL thêm cột liked/approved trên Supabase chưa nhé.');
-        return;
-      }
+      const { error } = await supabase.from('notes').update({ [field]: !Boolean(note[field]) }).eq('id', note.id);
+      if (error) { alert('Chưa cập nhật được!'); return; }
       await loadNotes();
     }
-
     async function togglePlanField(plan, field) {
-      const nextVal = !Boolean(plan[field]);
-      const { error } = await supabase
-        .from('weekly_plans')
-        .update({ [field]: nextVal })
-        .eq('id', plan.id);
-
-      if (error) {
-        alert('Chưa cập nhật được! Hãy kiểm tra đã chạy lệnh SQL thêm cột liked trên bảng weekly_plans chưa nhé.');
-        return;
-      }
+      const { error } = await supabase.from('weekly_plans').update({ [field]: !Boolean(plan[field]) }).eq('id', plan.id);
+      if (error) { alert('Chưa cập nhật được!'); return; }
       await loadAdminPlans();
     }
-
     function getTodayIsoDate() {
       const now = new Date();
-      const year = now.getFullYear();
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const day = String(now.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
-
-    function getCurrentMonthPrefix() {
-      return getTodayIsoDate().slice(0, 8);
-    }
-
     function formatVietnameseAttendanceDate(isoDate) {
-      const parts = String(isoDate).slice(0, 10).split('-');
-      if (parts.length !== 3) return isoDate;
-      const year = Number(parts[0]);
-      const month = Number(parts[1]);
-      const day = Number(parts[2]);
-      const dateObj = new Date(year, month - 1, day);
-      if (Number.isNaN(dateObj.getTime())) return isoDate;
-
-      const weekdayNames = [
-        'Chủ nhật',
-        'Thứ hai',
-        'Thứ ba',
-        'Thứ tư',
-        'Thứ năm',
-        'Thứ sáu',
-        'Thứ bảy'
-      ];
-      const weekday = weekdayNames[dateObj.getDay()];
-      const dd = String(day).padStart(2, '0');
-      const mm = String(month).padStart(2, '0');
-      return `${weekday}, ${dd}/${mm}/${year}`;
+      const [y, m, d] = String(isoDate).slice(0, 10).split('-').map(Number);
+      const dt = new Date(y, (m || 1) - 1, d || 1);
+      const weekdays = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+      return `${weekdays[dt.getDay()]}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
     }
 
     async function loadNotes() {
       const listEl = document.getElementById("notesList");
       const countEl = document.getElementById("adminNotesCount");
-      if (!listEl) return;
-
-      const { data, error } = await supabase
-        .from('notes')
-        .select('*')
-        .order('id', { ascending: false });
-
-      if (error || !Array.isArray(data)) return;
+      const { data, error } = await supabase.from('notes').select('*').order('id', { ascending: false });
+      if (error || !Array.isArray(data) || !listEl) return;
       if (countEl) countEl.textContent = data.length;
-
       listEl.replaceChildren();
-      if (!data.length) {
-        listEl.innerHTML = `<div class="row-meta">Chưa có tâm sự nào.</div>`;
-        return;
-      }
-
+      if (!data.length) { listEl.innerHTML = `<div class="row-meta">Chưa có tâm sự nào.</div>`; return; }
       data.forEach((note) => {
-        const liked = Boolean(note.liked);
-        const approved = Boolean(note.approved);
-
-        const row = document.createElement("div");
-        row.className = "row-item";
-
-        const contentWrap = document.createElement("div");
-        contentWrap.className = "row-content";
-
-        const textDiv = document.createElement("div");
-        textDiv.innerHTML = `
-          <span>${escapeHtml(note.content || '')}</span>
-          ${liked ? `<span class="status-pill heart-pill">♥ Đã thả tym</span>` : ""}
-          ${approved ? `<span class="status-pill approved-pill">✓ Đã duyệt</span>` : ""}
-        `;
-
-        const metaDiv = document.createElement("div");
-        metaDiv.className = "row-meta";
-        metaDiv.textContent = note.created_at
-          ? new Date(note.created_at).toLocaleString("vi-VN")
-          : "";
-
-        contentWrap.appendChild(textDiv);
-        contentWrap.appendChild(metaDiv);
-
-        const actionsWrap = document.createElement("div");
-        actionsWrap.className = "row-actions";
-
-        const heartBtn = document.createElement("button");
-        heartBtn.type = "button";
-        heartBtn.className = `action-btn ${liked ? "active-heart" : ""}`;
-        heartBtn.textContent = liked ? "♥ Đã tym" : "♡ Thả tym";
-        heartBtn.onclick = () => toggleNoteField(note, "liked");
-
-        const approveBtn = document.createElement("button");
-        approveBtn.type = "button";
-        approveBtn.className = `action-btn ${approved ? "active-approve" : ""}`;
-        approveBtn.textContent = approved ? "Đã duyệt ✓" : "Duyệt";
-        approveBtn.onclick = () => toggleNoteField(note, "approved");
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "danger";
-        delBtn.textContent = "Xóa";
-        delBtn.onclick = async () => {
-          await supabase.from('notes').delete().eq('id', note.id);
-          await loadNotes();
-        };
-
-        actionsWrap.appendChild(heartBtn);
-        actionsWrap.appendChild(approveBtn);
-        actionsWrap.appendChild(delBtn);
-
-        row.appendChild(contentWrap);
-        row.appendChild(actionsWrap);
-        listEl.appendChild(row);
+        const liked = Boolean(note.liked), approved = Boolean(note.approved);
+        const row = document.createElement("div"); row.className = "row-item";
+        const contentWrap = document.createElement("div"); contentWrap.className = "row-content";
+        contentWrap.innerHTML = `<div>${escapeHtml(note.content || '')}${liked ? `<span class="status-pill heart-pill">♥ Đã thả tym</span>` : ""}${approved ? `<span class="status-pill approved-pill">✓ Đã duyệt</span>` : ""}</div><div class="row-meta">${note.created_at ? new Date(note.created_at).toLocaleString("vi-VN") : ""}</div>`;
+        const actionsWrap = document.createElement("div"); actionsWrap.className = "row-actions";
+        const heartBtn = document.createElement("button"); heartBtn.type = "button"; heartBtn.className = `action-btn ${liked ? "active-heart" : ""}`; heartBtn.textContent = liked ? "♥ Đã tym" : "♡ Thả tym"; heartBtn.onclick = () => toggleNoteField(note, "liked");
+        const approveBtn = document.createElement("button"); approveBtn.type = "button"; approveBtn.className = `action-btn ${approved ? "active-approve" : ""}`; approveBtn.textContent = approved ? "Đã duyệt ✓" : "Duyệt"; approveBtn.onclick = () => toggleNoteField(note, "approved");
+        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "danger"; delBtn.textContent = "Xóa"; delBtn.onclick = async () => { await supabase.from('notes').delete().eq('id', note.id); await loadNotes(); };
+        actionsWrap.append(heartBtn, approveBtn, delBtn); row.append(contentWrap, actionsWrap); listEl.appendChild(row);
       });
     }
 
     async function loadAdminPlans() {
       const listEl = document.getElementById("adminPlansList");
       const countEl = document.getElementById("adminPlansCount");
-      if (!listEl) return;
-
-      const { data, error } = await supabase
-        .from('weekly_plans')
-        .select('*')
-        .order('id', { ascending: true });
-
-      if (error || !Array.isArray(data)) return;
+      const { data, error } = await supabase.from('weekly_plans').select('*').order('id', { ascending: true });
+      if (error || !Array.isArray(data) || !listEl) return;
       if (countEl) countEl.textContent = data.length;
-
       listEl.replaceChildren();
-      if (!data.length) {
-        listEl.innerHTML = `<div class="row-meta">Chưa có kế hoạch nào.</div>`;
-        return;
-      }
-
+      if (!data.length) { listEl.innerHTML = `<div class="row-meta">Chưa có kế hoạch nào.</div>`; return; }
       data.forEach((plan) => {
-        const hearted = Boolean(plan.liked);
-        const approved = Boolean(plan.done);
-
-        const row = document.createElement("div");
-        row.className = "row-item";
-
-        const contentWrap = document.createElement("div");
-        contentWrap.className = "row-content";
-
-        const titleSpan = document.createElement("span");
-        titleSpan.className = approved ? "done-text" : "";
-        titleSpan.textContent = plan.title || '';
-
-        contentWrap.appendChild(titleSpan);
-        if (hearted) {
-          const heartTag = document.createElement("span");
-          heartTag.className = "status-pill heart-pill";
-          heartTag.textContent = "♥ Đã tym";
-          contentWrap.appendChild(heartTag);
-        }
-        if (approved) {
-          const approveTag = document.createElement("span");
-          approveTag.className = "status-pill approved-pill";
-          approveTag.textContent = "✓ Đã duyệt";
-          contentWrap.appendChild(approveTag);
-        }
-
-        const actionsWrap = document.createElement("div");
-        actionsWrap.className = "row-actions";
-
-        const heartBtn = document.createElement("button");
-        heartBtn.type = "button";
-        heartBtn.className = `action-btn ${hearted ? "active-heart" : ""}`;
-        heartBtn.textContent = hearted ? "♥ Đã tym" : "♡ Thả tym";
-        heartBtn.onclick = () => togglePlanField(plan, "liked");
-
-        const approveBtn = document.createElement("button");
-        approveBtn.type = "button";
-        approveBtn.className = `action-btn ${approved ? "active-approve" : ""}`;
-        approveBtn.textContent = approved ? "Đã duyệt ✓" : "Duyệt";
-        approveBtn.onclick = () => togglePlanField(plan, "done");
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "danger";
-        delBtn.textContent = "Xóa";
-        delBtn.onclick = async () => {
-          await supabase.from('weekly_plans').delete().eq('id', plan.id);
-          await loadAdminPlans();
-        };
-
-        actionsWrap.appendChild(heartBtn);
-        actionsWrap.appendChild(approveBtn);
-        actionsWrap.appendChild(delBtn);
-
-        row.appendChild(contentWrap);
-        row.appendChild(actionsWrap);
-        listEl.appendChild(row);
+        const hearted = Boolean(plan.liked), approved = Boolean(plan.done);
+        const row = document.createElement("div"); row.className = "row-item";
+        const contentWrap = document.createElement("div"); contentWrap.className = "row-content";
+        contentWrap.innerHTML = `<span class="${approved ? "done-text" : ""}">${escapeHtml(plan.title || '')}</span>${hearted ? `<span class="status-pill heart-pill">♥ Đã tym</span>` : ""}${approved ? `<span class="status-pill approved-pill">✓ Đã duyệt</span>` : ""}`;
+        const actionsWrap = document.createElement("div"); actionsWrap.className = "row-actions";
+        const heartBtn = document.createElement("button"); heartBtn.type = "button"; heartBtn.className = `action-btn ${hearted ? "active-heart" : ""}`; heartBtn.textContent = hearted ? "♥ Đã tym" : "♡ Thả tym"; heartBtn.onclick = () => togglePlanField(plan, "liked");
+        const approveBtn = document.createElement("button"); approveBtn.type = "button"; approveBtn.className = `action-btn ${approved ? "active-approve" : ""}`; approveBtn.textContent = approved ? "Đã duyệt ✓" : "Duyệt"; approveBtn.onclick = () => togglePlanField(plan, "done");
+        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "danger"; delBtn.textContent = "Xóa"; delBtn.onclick = async () => { await supabase.from('weekly_plans').delete().eq('id', plan.id); await loadAdminPlans(); };
+        actionsWrap.append(heartBtn, approveBtn, delBtn); row.append(contentWrap, actionsWrap); listEl.appendChild(row);
       });
     }
 
@@ -641,102 +321,40 @@
       const listEl = document.getElementById("attendanceList");
       const countEl = document.getElementById("adminAttendanceCount");
       const monthLabelEl = document.getElementById("attendanceMonthLabel");
-      if (!listEl) return;
-
       const now = new Date();
-      if (monthLabelEl) {
-        monthLabelEl.textContent = `Tháng ${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-      }
-
-      const { data, error } = await supabase
-        .from('attendance')
-        .select('*')
-        .order('visit_date', { ascending: false });
-
-      if (error || !Array.isArray(data)) return;
-
-      const todayIso = getTodayIsoDate();
-      const prefix = getCurrentMonthPrefix();
-      const monthRows = data.filter((item) =>
-        String(item.visit_date || item.date || '').slice(0, 10).startsWith(prefix)
-      );
-      if (countEl) countEl.textContent = monthRows.length;
-
+      if (monthLabelEl) monthLabelEl.textContent = `Tháng ${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+      const { data, error } = await supabase.from('attendance').select('*').order('visit_date', { ascending: false });
+      if (error || !Array.isArray(data) || !listEl) return;
+      const todayIso = getTodayIsoDate(), prefix = todayIso.slice(0, 8);
+      if (countEl) countEl.textContent = data.filter((i) => String(i.visit_date || i.date || '').slice(0, 10).startsWith(prefix)).length;
       listEl.replaceChildren();
-      if (!data.length) {
-        listEl.innerHTML = `<div class="row-meta">Chưa có ngày điểm danh nào.</div>`;
-        return;
-      }
-
+      if (!data.length) { listEl.innerHTML = `<div class="row-meta">Chưa có ngày điểm danh nào.</div>`; return; }
       data.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "row-item";
-
         const rawDate = String(item.visit_date || item.date || '').slice(0, 10);
-        const formattedDate = formatVietnameseAttendanceDate(rawDate);
-        const timeStr = item.visited_at
-          ? new Date(item.visited_at).toLocaleTimeString("vi-VN", {
-              hour: "2-digit",
-              minute: "2-digit",
-              second: "2-digit"
-            })
-          : "";
-        const isToday = rawDate === todayIso;
-
+        const row = document.createElement("div"); row.className = "row-item";
         const left = document.createElement("div");
-        left.innerHTML = `
-          <div>
-            <strong>${escapeHtml(formattedDate)}</strong>
-            ${isToday ? `<span class="status-pill today-pill">Hôm nay</span>` : ""}
-          </div>
-          <div class="row-meta">
-            Mã ngày: ${escapeHtml(rawDate)}${timeStr ? ` · Điểm danh lúc ${escapeHtml(timeStr)}` : ""}
-          </div>
-        `;
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "danger";
-        delBtn.textContent = "Xóa";
+        left.innerHTML = `<div><strong>${escapeHtml(formatVietnameseAttendanceDate(rawDate))}</strong>${rawDate === todayIso ? `<span class="status-pill today-pill">Hôm nay</span>` : ""}</div><div class="row-meta">Mã ngày: ${escapeHtml(rawDate)}</div>`;
+        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "danger"; delBtn.textContent = "Xóa";
         delBtn.onclick = async () => {
-          if (item.id !== undefined && item.id !== null) {
-            await supabase.from('attendance').delete().eq('id', item.id);
-          } else {
-            await supabase.from('attendance').delete().eq('visit_date', rawDate);
-          }
+          if (item.id !== undefined && item.id !== null) await supabase.from('attendance').delete().eq('id', item.id);
+          else await supabase.from('attendance').delete().eq('visit_date', rawDate);
           await loadAttendance();
         };
-
-        row.appendChild(left);
-        row.appendChild(delBtn);
-        listEl.appendChild(row);
+        row.append(left, delBtn); listEl.appendChild(row);
       });
     }
 
-    async function refreshAll() {
-      await Promise.all([loadNotes(), loadAdminPlans(), loadAttendance()]);
-    }
-
+    async function refreshAll() { await Promise.all([loadNotes(), loadAdminPlans(), loadAttendance()]); }
     function setupRealtime() {
       const statusEl = document.getElementById("syncStatus");
-      supabase
-        .channel('daily-wishes-admin-sync')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'notes' }, () => {
-          loadNotes();
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'weekly_plans' }, () => {
-          loadAdminPlans();
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance' }, () => {
-          loadAttendance();
-        })
+      supabase.channel('daily-wishes-admin-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'notes' }, loadNotes)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'weekly_plans' }, loadAdminPlans)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance' }, loadAttendance)
         .subscribe((status) => {
           if (!statusEl) return;
-          if (status === 'SUBSCRIBED') {
-            statusEl.textContent = "Realtime: Đã đồng bộ";
-          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            statusEl.textContent = "Realtime: Đang thử lại...";
-          }
+          if (status === 'SUBSCRIBED') statusEl.textContent = "Realtime: Đã đồng bộ";
+          else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') statusEl.textContent = "Realtime: Đang thử lại...";
         });
     }
 
